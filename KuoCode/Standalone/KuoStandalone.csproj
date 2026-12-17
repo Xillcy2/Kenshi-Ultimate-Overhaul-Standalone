@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);KUO_STANDALONE</DefineConstants>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>KuoStandalone</AssemblyName>
+    <RootNamespace>KuoStandalone</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\PartStarter.cs" />
+    <Compile Include="..\..\KuoMyFactionIntegration\mod\src\*.cs"
+             Exclude="..\..\KuoMyFactionIntegration\mod\src\Towns.g.cs" />
+    <Compile Include="obj/MyFactionTowns.g.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\KuoLookalikes\KuoLookalikes.csproj" />
+    <ProjectReference Include="..\..\KuoLivingWorld\KuoLivingWorld.csproj" />
+    <ProjectReference Include="..\..\KuoRaces\KuoRaces.csproj" />
+  </ItemGroup>
+  <!-- The game supplies these at run time (Private false): never ship them. -->
+  <ItemGroup>
+    <Reference Include="MeitouClient" HintPath="$(GameDir)\MeitouClient.dll" Private="false" />
+    <Reference Include="Meitou.Simulation" HintPath="$(GameDir)\Meitou.Simulation.dll" Private="false" />
+    <Reference Include="Meitou.Data" HintPath="$(GameDir)\Meitou.Data.dll" Private="false" />
+    <Reference Include="Meitou.Core" HintPath="$(GameDir)\Meitou.Core.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(GameDir)\0Harmony.dll" Private="false" />
+  </ItemGroup>
+</Project>
