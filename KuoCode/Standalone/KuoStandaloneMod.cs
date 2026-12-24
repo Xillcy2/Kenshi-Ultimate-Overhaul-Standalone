@@ -16,6 +16,7 @@ public sealed class KuoStandaloneMod : IMod, IModDataPhase
             c.Data.Apply(data, "KuoStandaloneMyFaction.mod");
             playerFactionData = c.Data.Find(KuoMyFaction.Ids.Faction) is not null;
             c.Log($"My Faction: loaded {data.Records.Count} Standalone faction and conquest records.");
+            if (playerFactionData) KuoMyFaction.MyFactionMod.EditGearData(c);   // KUO Standalone 1.3.5: the gear templates
         }
         catch (Exception e)
         {

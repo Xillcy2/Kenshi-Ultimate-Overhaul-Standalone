@@ -124,6 +124,7 @@ internal static class Injector {
         }
         ((IDictionary<string, string>)Bridge.Get(file, "Factions"))[Ids.Faction] = name;
         GameFactionName(c.Founded ? name : null);
+        Loadouts.Set(c);
         try { FactionColours.Apply(c, Ctx?.Data, Ctx?.Population?.Db); } catch (Exception e) { LogErr("KuoMyFaction: could not write the faction's colours: " + e.Message); }
     }
 

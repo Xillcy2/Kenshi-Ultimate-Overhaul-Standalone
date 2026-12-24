@@ -14,6 +14,12 @@ internal static class Ids {
         BantamNotDead = "9001012-KuoMyFaction.mod", BantamVersion = "9001013-KuoMyFaction.mod";
     public const string ColourScheme = "9001014-KuoMyFaction.mod";   // 0.4.0: the faction's COLOR_DATA ("color 1" primary, "color 2" secondary)
 #endif
+    /// <summary>(KUO 3.13.5) The data file name the faction's own records carry; the gear templates (<see cref="Loadouts"/>) are made under it.</summary>
+#if KUO_STANDALONE
+    public const string DataFile = "KuoStandaloneMyFaction.mod";
+#else
+    public const string DataFile = "KuoMyFaction.mod";
+#endif
     public const string NationKey = "my-faction";
     public const string Unfounded = "Your Faction (not founded)";
 }
