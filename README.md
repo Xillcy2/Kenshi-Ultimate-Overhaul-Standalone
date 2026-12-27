@@ -1,12 +1,12 @@
 # Kenshi Ultimate Overhaul: Standalone
 
-C# source of **KUO Standalone 1.5.0**, the edition of Kenshi Ultimate Overhaul for the base game (no other mod needed). This is the code part that runs on [MeitouClient](https://github.com/VlcekM/MeitouClient): the wars, careers, the Chronicle and My Faction. Install the Workshop release for the complete playable mod, including its world data, the Lookalikes' bodies and the player faction records.
+C# source of **KUO Standalone 1.6.0**, the edition of Kenshi Ultimate Overhaul for the base game (no other mod needed). This is the code part that runs on [MeitouClient](https://github.com/VlcekM/MeitouClient): the wars, careers, the Chronicle and My Faction. Install the Workshop release for the complete playable mod, including its world data, the Lookalikes' bodies and the player faction records.
 
 [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3852999173) · [Kenshi Ultimate Overhaul (the UWE edition)](https://github.com/Xillcy2/Kenshi-Ultimate-Overhaul)
 
 ## Requirements
 
-- MeitouClient **0.47.0 or newer**.
+- MeitouClient **0.49.1 or newer**.
 - Use KUO Standalone **or** Kenshi Ultimate Overhaul, not both. With both enabled only the first one's code runs, and the game tells you to remove one.
 
 ## What is here
@@ -14,18 +14,18 @@ C# source of **KUO Standalone 1.5.0**, the edition of Kenshi Ultimate Overhaul f
 | Folder | Assembly | What it does |
 |---|---|---|
 | `KuoCode/Standalone` | `KuoStandalone.dll` | The entry point (`KuoStandalone.KuoStandaloneMod`): starts the parts below and loads the Standalone player faction data |
-| `KuoLivingWorld` | `KuoLivingWorld.dll` | The living world: town fates, raids, wars, careers, allies, the Chronicle |
+| `KuoLivingWorld` | `KuoLivingWorld.dll` | The living world: town fates, raids, wars, careers, allies, fallen powers that return, banners, the Chronicle |
 | `KuoLookalikes` | `KuoLookalikes.dll` | The Lookalikes |
 | `KuoRaces` | `KuoRaces.dll` | Gesture events that KuoLivingWorld calls (the race layer is not started in this edition) |
-| `KuoMyFactionIntegration/mod/src` | compiled into `KuoStandalone.dll` | My Faction: the player's own power |
+| `KuoMyFactionIntegration/mod/src` | compiled into `KuoStandalone.dll` | My Faction: the player's own power, sieges, and settling ruins |
 
 `KuoCode/Standalone/obj/MyFactionTowns.g.cs` is generated from the edition's world data; it is included so the code builds as released.
 
 ## Building
 
-Build with the .NET 11 SDK against the Meitou 0.47.0 game folder (the folder holding `MeitouClient.dll`):
+Build with the .NET 11 SDK against the Meitou 0.49.1 game folder (the folder holding `MeitouClient.dll`):
 
-    dotnet build KuoCode/Standalone/KuoStandalone.csproj -c Release -p:GameDir=<path to Meitou 0.47.0>
+    dotnet build KuoCode/Standalone/KuoStandalone.csproj -c Release -p:GameDir=<path to Meitou 0.49.1>
 
 The game's own DLLs are referenced, never shipped.
 

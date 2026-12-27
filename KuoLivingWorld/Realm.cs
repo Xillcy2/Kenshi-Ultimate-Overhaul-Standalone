@@ -62,6 +62,9 @@ static class RealmApi
 
     internal static double Strength(string nation) => Ps is { } p ? p.War.Strength(p.Game, nation, O) : 0;
 
+    /// <summary>(3.17.0) A nation's strength in words, with what it is made of (the garrisons of its towns, the recruits paid for, its losses).</summary>
+    internal static string StrengthLine(string nation) => Ps is { } p ? p.War.StrengthLine(p.Game, nation, O) : "";
+
     // ---------------------------------------------------------------- the power's wars
 
     /// <summary>Whether the nation makes peace with the player's power (it holds <paramref name="townsTaken"/> of theirs), and why.</summary>
@@ -78,6 +81,13 @@ static class RealmApi
         if (Ps is not { } p) return;
         p.War.SetTownConqueror(p.Game, town, nation);
     }
+
+    /// <summary>(3.18.0) The towns of the player's power whose own nation has no town left and still has a leader, by town id.</summary>
+    internal static (string Town, string Name, string Nation)[] Givable() => Ps is { } p && O.Wars ? [.. p.War.Givable(p.Game)] : [];
+
+    /// <summary>(3.18.0) Gives such a town back to its own nation, which no one storms for a while (<see cref="Warfare.ShieldDays"/>). Empty when done,
+    /// else why not.</summary>
+    internal static string GiveHome(string town, string giver) => Ps is { } p ? p.War.GiveHome(p.Game, town, giver) : "the world is not ready";
 
     /// <summary>Breaking away: the fiefs the player governs for the nation served become the towns of the player's power (their markers move now; each
     /// town turns when its area next loads). The service itself is ended by the caller (Career.Serve with the power). Returns the towns.</summary>

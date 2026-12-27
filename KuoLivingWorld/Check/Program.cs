@@ -16,7 +16,7 @@ static class Program
         string what = args.Length > 0 ? args[0] : "rules";
         return what switch
         {
-            "rules" => Rules.Run() | WarRulesCheck.Run() | HandRules.Run() | InterceptRules.Run() | Hud.Run() | UiFrame.Run() | SettingsCheck.Run() | DataCheckRun.Run() | FateCheckRun.Run() | ImportRules.Run() | BalanceRules.Run() | ChronicleSites.Run() | RetakeCheck.Run() | FlipRules.Run() | AidRules.Run() | BeatenHook.Run() | FieldOrderRules.Run() | AllyRules.Run(),
+            "rules" => Rules.Run() | WarRulesCheck.Run() | HandRules.Run() | InterceptRules.Run() | Hud.Run() | UiFrame.Run() | SettingsCheck.Run() | DataCheckRun.Run() | FateCheckRun.Run() | ImportRules.Run() | BalanceRules.Run() | ChronicleSites.Run() | RetakeCheck.Run() | FlipRules.Run() | AidRules.Run() | BeatenHook.Run() | FieldOrderRules.Run() | AllyRules.Run() | ComebackRules.Run(),
             "balance" => BalanceRules.Run(),
             "aid" => AidRules.Run(),
             "allies" => AllyRules.Run(),
@@ -54,6 +54,11 @@ static class Program
             "townload" => TownLoadRun.Run(args.Skip(1).ToArray()),
             "gear" => GearRun.Run(args.Skip(1).ToArray()),
             "drift" => DriftRun.Run(args.Skip(1).ToArray()),
+            "places" => PlacesRun.Run(args.Skip(1).ToArray()),
+            "settle" => SettleRun.Run(args.Skip(1).ToArray()),
+            "comeback" => ComebackRun.Run(args.Skip(1).ToArray()),
+            "comebackrules" => ComebackRules.Run(),
+            "skeletons" => SkeletonRun.Run(args.Skip(1).ToArray()),
             "ease" => EaseRun.Run(args.Skip(1).ToArray()),
             "rescue" => JailRun.Rescue(args.Skip(1).ToArray()),
             "outlaws" => Outlaws.Run(args.Skip(1).ToArray()),

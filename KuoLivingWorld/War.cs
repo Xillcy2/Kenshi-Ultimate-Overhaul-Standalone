@@ -155,7 +155,7 @@ sealed class Assault
 /// </summary>
 sealed partial class Warfare
 {
-    internal const int SaveVersion = 9;
+    internal const int SaveVersion = 10;
     readonly Facts facts;
     readonly Chronicle chronicle;
     readonly Func<Options> options;
@@ -309,6 +309,14 @@ sealed partial class Warfare
 
     /// <summary>A nation's strength: its men less its losses, with its recruits, times its prowess.</summary>
     internal double Strength(IPolitics g, string nation, Options o) => Manpower(g, nation, o) * Prowess(nation, o);
+
+    /// <summary>(3.17.0) The strength in words, for the My Faction tab.</summary>
+    internal string StrengthLine(IPolitics g, string nation, Options o)
+    {
+        double paid = RecruitsOf(nation, o), lost = LossOf(nation);
+        return $"Strength {Strength(g, nation, o):0}: {Men(g, nation):0} men in your towns' garrisons" + (paid >= 0.5 ? $", {paid:0} paid recruits" : "")
+            + (lost >= 0.5 ? $", {lost:0} lost lately" : "") + ". People in your own squad are not counted.";
+    }
 
     /// <summary>A nation's strength against one enemy: its own, with the share of its allies' against that enemy (1.2.0).</summary>
     internal double Effective(IPolitics g, string nation, string enemy, Options o) => Strength(g, nation, o) + AllyPart(g, nation, enemy, o);
@@ -509,6 +517,7 @@ sealed partial class Warfare
         BreakOut(g);
         Abandon(g);
         EndHeldAgain(g);
+        Comebacks(g, day, o);    // (3.18.0) a nation with no town left rises in one of its own
         SearchHomes(g, day, o);
         Heal(day);
         HandDaily(g, day, o);
@@ -655,6 +664,7 @@ sealed partial class Warfare
         foreach (int s in chronicle.Tracked)
         {
             if (chronicle.Town(s) is not { } town || HolderNation(g, s) != enemy || !CanTarget(nation, enemy, town)) continue;
+            if (Shielded(town.Town)) continue;          // (3.18.0) its people have just come back to it
             string? faction = null;
             bool retake = false;
             if (OwnNation(town.Town) == nation)
@@ -743,6 +753,7 @@ sealed partial class Warfare
     {
         var town = chronicle.Town(site)!;
         if (kind != OpKind.Relief && !CanTarget(nation, enemy, town)) return "the route to the stronghold is unknown";
+        if (kind == OpKind.Siege && Shielded(town.Town)) return "its people have just risen and stand together";
         if (CampaignFor(faction, nation) is not { } camp)
         {
             if (!called) nextAssaultDay[nation] = day + 1;
@@ -1379,6 +1390,7 @@ sealed partial class Warfare
         HandLines(g, o, list);
         AidLines(list);
         FightLines(list);
+        ComebackLines(o, list);  // (3.18.0)
         SortieLines(list);       // (3.10.0) the ambushes the player laid
         if (o.Skirmishes && Skirmishes > 0)
             list.Add($"Skirmishes: {ambushes} {(ambushes == 1 ? "ambush" : "ambushes")} struck, {ambushesFailed} failed; {raidsWon} {(raidsWon == 1 ? "raid" : "raids")} " +
@@ -1444,12 +1456,15 @@ sealed partial class Warfare
             h.Add(brokenOut.Count);
             foreach (int i in brokenOut) h.Add(i);
         }
+        ComebackHash(ref h);         // (3.18.0) nothing without a fallen nation or a shield
     }
 
     internal void Write(BinaryWriter w)
     {
         // (3.10.0) version 7 only with musters or ambushes in the facts (the normal KUO's); without (KUO Standalone's), byte for byte version 6
-        w.Write(reports.Count > 0 ? SaveVersion : FieldOrdersSaved ? 8 : 6);
+        // (3.18.0) version 10 only with a nation that waits for a way back, or a shielded town; it always has version 9's block and its flag
+        bool comeback = ComebackSaved;
+        w.Write(comeback ? SaveVersion : reports.Count > 0 ? 9 : FieldOrdersSaved ? 8 : 6);
         w.Write(declared);
         w.Write(won);
         w.Write(lost);
@@ -1491,7 +1506,7 @@ sealed partial class Warfare
         foreach (var (k, d) in askedOn) { w.Write(k); w.Write(d); }
         // version 6 (3.9.0): common causes
         AidWrite(w);
-        if (reports.Count > 0) { WriteReports(w); w.Write(FieldOrdersSaved); }
+        if (comeback || reports.Count > 0) { WriteReports(w); w.Write(FieldOrdersSaved); }
         // version 7 (3.10.0): musters and the ambushes the player lays
         if (FieldOrdersSaved)
         {
@@ -1499,6 +1514,7 @@ sealed partial class Warfare
             SortieWrite(w);
             MusterCauseWrite(w);     // version 8 (3.10.5): the cause a mustered second front answers
         }
+        if (comeback) ComebackWrite(w);     // version 10 (3.18.0)
         // (KUO Standalone, Task 5.3) the waiting wars that broke out, only when the facts have a waiting war (a game without one writes the bytes it
         // always did). Keep it last, after every versioned part (a later version's data goes before it): it is found by its magic, not a version.
         if (HasWaiting)
@@ -1539,7 +1555,7 @@ sealed partial class Warfare
         return null;
     }
 
-    /// <summary>A saved wars block: version 8 (3.10.5: the cause a mustered second front answers), version 7 (3.10.0: musters, the player's ambushes), version 6 (3.9.0: common causes), version 5 (3.7.0: regroups, refused truces), version 4, 1.2.0's version 3 (the player's fight starts empty), 1.1.0's version 2 (the player's hand starts
+    /// <summary>A saved wars block: version 10 (3.18.0: the fallen nations' clocks and shields), version 9 (scouts' reports), version 8 (3.10.5: the cause a mustered second front answers), version 7 (3.10.0: musters, the player's ambushes), version 6 (3.9.0: common causes), version 5 (3.7.0: regroups, refused truces), version 4, 1.2.0's version 3 (the player's fight starts empty), 1.1.0's version 2 (the player's hand starts
     /// empty too) or 1.0.2's version 1 (its operations are sieges; the strength state starts empty too).</summary>
     internal string? Read(BinaryReader r)
     {
@@ -1593,11 +1609,12 @@ sealed partial class Warfare
         }
         AidRead(r, v);
         ReadReports(r, v);
-        bool legacyOrders = v < 9;
+        bool legacyOrders = v < 9, comeback = v >= 10;
         if (!legacyOrders && !r.ReadBoolean()) v = 6;
         MusterRead(r, v);        // (3.10.0) version 7; older blocks start them empty
         SortieRead(r, v);
         MusterCauseRead(r, v);   // (3.10.5) version 8
+        ComebackRead(r, comeback);   // (3.18.0) version 10; older blocks start the clocks at the first day after the load
         if (legacyOrders)
         {
             // Pre-intelligence saves already gave the troops these destinations.
