@@ -11,6 +11,8 @@ static class PlacesRun
         var order = JsonDocument.Parse(File.ReadAllText(args[0])).RootElement;
         var install = GameInstall.Open(order.GetProperty("install").GetString()!);
         var lo = LoadOrder.BaseGame(install);
+        if (order.TryGetProperty("mods", out var mods)) foreach (var m in mods.EnumerateArray())       // what the edition needs (UWE and the rest)
+            lo.Entries.Add(new(m.GetProperty("name").GetString()!, Path.GetFullPath(m.GetProperty("path").GetString()!)));
         var k = order.GetProperty("kuo");
         lo.Entries.Add(new(k.GetProperty("name").GetString()!, Path.GetFullPath(k.GetProperty("path").GetString()!)));
         var db = GameDatabase.Load(lo);

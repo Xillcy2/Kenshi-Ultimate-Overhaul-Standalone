@@ -335,23 +335,27 @@ internal static class Conquest {
 
     static readonly Dictionary<string, bool> nobodys = new();
     static object nobodysFor;
-    /// <summary>(Standalone 1.6.0) Whether a ruined version of a town has no garrison of its holder's: none of its resident or bar squads that are the
-    /// holder's (its own faction, or none named) is led or manned by fighters. People drawn from a list of squatters are no garrison. Read from the data, so
-    /// it never changes while the fighting goes on.</summary>
+    /// <summary>(Standalone 1.6.0) Whether a ruined version of a town has no garrison of its holder's: none of the squads the game puts there that are the
+    /// holder's (its own faction, or none named) is led or manned by fighters. The squads are the game's own lists: the town's residents, bar squads and
+    /// default resident with, unless the town overrides them, those every town of the faction gets. People drawn from a list of squatters are no
+    /// garrison. Read from the data, so it never changes while the fighting goes on.</summary>
     internal static bool NobodysRuin(Meitou.Data.GameDatabase db, string version, string holder) {
         if (!ReferenceEquals(nobodysFor, db)) { nobodys.Clear(); nobodysFor = db; }
         if (nobodys.TryGetValue(version, out var known)) return known;
         bool garrison = false;
-        if (db.Find(version) is { } v)
-            foreach (var list in new[] { "residents", "bar squads" })
-            foreach (var x in v.GetReferences(list)) {
-                if (db.Find(x.TargetStringId) is not { } squad) continue;
+        if (db.Find(version) is { } v && db.Find(holder) is { } who) {
+            var town = Meitou.Data.Gameplay.TownData.From(v); var faction = Meitou.Data.Gameplay.FactionData.From(who);
+            var squads = Meitou.Data.World.ResidentHomes.Entries(town, faction).Concat(Meitou.Simulation.Population.PopulationSystem.BarEntries(town, faction)).Select(x => x.Id).ToList();
+            if (Meitou.Data.World.ResidentHomes.DefaultResident(town, faction) is { } common) squads.Add(common.Id);
+            foreach (var id in squads) {
+                if (db.Find(id) is not { } squad) continue;
                 var own = squad.GetReferences("faction");
                 if (own.Count > 0 && own[0].TargetStringId != holder) continue;
                 foreach (var men in new[] { "leader", "squad", "squad2" })
                 foreach (var m in squad.GetReferences(men))
                     garrison |= db.Find(m.TargetStringId) is { } c && Defends((Meitou.Data.Gameplay.FundamentalType)c.GetInt("NPC class", 0), false);
             }
+        }
         return nobodys[version] = !garrison;
     }
 
