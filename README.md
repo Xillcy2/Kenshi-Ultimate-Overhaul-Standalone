@@ -1,6 +1,6 @@
 # Kenshi Ultimate Overhaul: Standalone
 
-C# source of **KUO Standalone 1.9.0**, the edition of Kenshi Ultimate Overhaul for the base game (no other mod needed). This is the code part that runs on [MeitouClient](https://github.com/VlcekM/MeitouClient): the wars, careers, the Chronicle and My Faction. Install the Workshop release for the complete playable mod, including its world data, the Lookalikes' bodies and the player faction records.
+C# source of **KUO Standalone 1.10.0**, the edition of Kenshi Ultimate Overhaul for the base game (no other mod needed). This is the code part that runs on [MeitouClient](https://github.com/VlcekM/MeitouClient): the wars, careers, the Chronicle and My Faction. Install the Workshop release for the complete playable mod, including its world data, the Lookalikes' bodies and the player faction records.
 
 [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3852999173) · [Kenshi Ultimate Overhaul (the UWE edition)](https://github.com/Xillcy2/Kenshi-Ultimate-Overhaul)
 
