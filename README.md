@@ -1,12 +1,12 @@
 # Kenshi Ultimate Overhaul: Standalone
 
-C# source of **KUO Standalone 1.10.0**, the edition of Kenshi Ultimate Overhaul for the base game (no other mod needed). This is the code part that runs on [MeitouClient](https://github.com/VlcekM/MeitouClient): the wars, careers, the Chronicle and My Faction. Install the Workshop release for the complete playable mod, including its world data, the Lookalikes' bodies and the player faction records.
+C# source of **KUO Standalone 1.11.0**, the edition of Kenshi Ultimate Overhaul for the base game (no other mod needed). This is the code part that runs on [MeitouClient](https://github.com/VlcekM/MeitouClient): the wars, careers, the Chronicle and My Faction. Install the Workshop release for the complete playable mod, including its world data, the Lookalikes' bodies and the player faction records.
 
 [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3852999173) · [Kenshi Ultimate Overhaul (the UWE edition)](https://github.com/Xillcy2/Kenshi-Ultimate-Overhaul)
 
 ## Requirements
 
-- MeitouClient **0.56.0 or newer**.
+- MeitouClient **0.57.0 or newer**.
 - Use KUO Standalone **or** Kenshi Ultimate Overhaul, not both. With both enabled only the first one's code runs, and the game tells you to remove one.
 
 ## What is here
@@ -23,9 +23,9 @@ C# source of **KUO Standalone 1.10.0**, the edition of Kenshi Ultimate Overhaul 
 
 ## Building
 
-Build with the .NET 11 SDK against the Meitou 0.56.0 game folder (the folder holding `MeitouClient.dll`):
+Build with the .NET 11 SDK against the Meitou 0.57.0 game folder (the folder holding `MeitouClient.dll`):
 
-    dotnet build KuoCode/Standalone/KuoStandalone.csproj -c Release -p:GameDir=<path to Meitou 0.56.0>
+    dotnet build KuoCode/Standalone/KuoStandalone.csproj -c Release -p:GameDir=<path to Meitou 0.57.0>
 
 The game's own DLLs are referenced, never shipped.
 
